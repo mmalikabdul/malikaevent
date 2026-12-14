@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block judul %}Kontak{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div><h1>Kontak</h1><p class="sub">{{ total }} kontak{% if q %} cocok dengan “{{ q }}”{% endif %}</p></div>
+  <div class="aksi">
+    <a class="btn" href="{% url 'contoh:ekspor' %}{% if q %}?q={{ q|urlencode }}{% endif %}">Ekspor Excel</a>
+    {% if bisa_ubah %}<a class="btn utama" href="{% url 'contoh:tambah' %}">Tambah kontak</a>{% endif %}
+  </div>
+</div>
+<form method="get" class="cari" role="search">
+  <label class="sr" for="q">Cari kontak</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Cari nama, perusahaan, email, atau telepon">
+  <button class="btn">Cari</button>
+</form>
+{% if halaman.object_list %}
+<div class="kartu tabel-wadah">
+  <table>
+    <thead><tr><th>Nama</th><th>Perusahaan</th><th>Email</th><th>Telepon</th></tr></thead>
+    <tbody>
+    {% for x in halaman %}
+      <tr><td><a href="{% url 'contoh:rinci' x.pk %}">{{ x.nama }}</a></td><td>{{ x.perusahaan }}</td><td>{{ x.email }}</td><td>{{ x.telepon }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "_paginasi.html" %}
+{% else %}
+<div class="kosong">
+  {% if q %}<p>Tidak ada kontak yang cocok dengan “{{ q }}”.</p><a class="btn" href="{% url 'contoh:daftar' %}">Hapus pencarian</a>
+  {% else %}<p>Belum ada kontak.</p>{% if bisa_ubah %}<a class="btn utama" href="{% url 'contoh:tambah' %}">Tambah kontak pertama</a>{% endif %}{% endif %}
+</div>
+{% endif %}
+{% endblock %}

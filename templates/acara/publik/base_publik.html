@@ -1,0 +1,46 @@
+{% load static %}<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}{{ nama_penyelenggara }} — Pendaftaran Acara &amp; E-Ticket QR{% endblock %}</title>
+  <meta name="description" content="{% block deskripsi %}Pendaftaran acara online, penerbitan E-Ticket QR instan, dan check-in peserta di lokasi.{% endblock %}">
+  <link rel="canonical" href="{{ kanonik }}">
+  <link rel="stylesheet" href="{% static 'css/publik.css' %}">
+  <script src="{% static 'js/publik.js' %}" defer></script>
+</head>
+<body>
+{% if mode_demo %}
+<div class="pita-demo">
+  <div class="wrap">
+    <span><b>Mode Demo MalikaEvent</b> · Coba daftar acara, unduh E-Ticket QR, lalu cek di Meja Check-in Panitia.</span>
+    <a href="{% url 'inti:beranda' %}">Buka Panel Panitia →</a>
+  </div>
+</div>
+{% endif %}
+
+<header class="ev-header">
+  <div class="wrap">
+    <a class="ev-merek" href="{% url 'acara:beranda_publik' %}">
+      <span class="ev-tanda" aria-hidden="true">M</span>
+      <span>{{ nama_penyelenggara }}</span>
+    </a>
+    <button class="ev-menu-btn" id="ev-menu-btn" type="button" aria-controls="ev-nav" aria-expanded="false">Menu</button>
+    <nav class="ev-nav" id="ev-nav" aria-label="Navigasi utama">
+      <a href="{% url 'acara:beranda_publik' %}"{% if menu_aktif == 'beranda' %} aria-current="page"{% endif %}>Daftar Acara</a>
+      <a href="{% url 'acara:cek_tiket' %}"{% if menu_aktif == 'cek_tiket' %} aria-current="page"{% endif %}>Cek E-Ticket</a>
+      <a class="ev-cta" href="{% url 'inti:beranda' %}">Panel Panitia</a>
+    </nav>
+  </div>
+</header>
+
+<main id="isi">{% block isi %}{% endblock %}</main>
+
+<footer class="ev-footer">
+  <div class="wrap">
+    <span>&copy; {% now "Y" %} {{ nama_penyelenggara }} · Didukung MalikaEvent</span>
+    <span><a href="{% url 'acara:cek_tiket' %}">Cek E-Ticket</a> · <a href="{% url 'inti:beranda' %}">Panel Panitia</a> · <a href="{% url 'acara:sitemap_xml' %}">Sitemap</a></span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,196 @@
+{% extends "acara/publik/base_publik.html" %}
+{% load static %}
+{% block isi %}
+<section class="ev-hero">
+  <canvas class="ev-kanvas" aria-hidden="true"></canvas>
+  <div class="wrap ev-hero-grid">
+    <div>
+      <span class="ev-eyebrow">Pendaftaran Acara &amp; E-Ticket QR</span>
+      <h1>Daftar acara dalam 1 menit, langsung terima E-Ticket QR.</h1>
+      <p>Pilih workshop, seminar, atau pelatihan yang tersedia. Kuota kursi diperbarui otomatis dan tiket berkode QR langsung siap ditunjukkan di meja check-in.</p>
+      <div class="ev-hero-angka">
+        <div><strong>{{ total_acara }}</strong><span>Acara dibuka</span></div>
+        <div><strong>{{ total_peserta }}</strong><span>Peserta terdaftar</span></div>
+        <div><strong>QR Instan</strong><span>Check-in tanpa antre</span></div>
+      </div>
+    </div>
+
+    <div class="ev-cek-kartu">
+      <h2>Sudah Daftar? Buka E-Ticket Anda</h2>
+      <p>Masukkan kode tiket atau alamat email yang digunakan saat mendaftar.</p>
+      <form class="ev-cari-form" method="get" action="{% url 'acara:cek_tiket' %}">
+        <label class="sr" for="q-hero">Kode tiket atau email</label>
+        <input id="q-hero" type="search" name="q" placeholder="Contoh: MEV-2026-0001" required>
+        <button class="ev-btn" type="submit">Buka Tiket</button>
+      </form>
+      {% if contoh_tiket %}
+      <div class="ev-chip-baris">
+        <span>Coba tiket demo:</span>
+        {% for kt in contoh_tiket %}
+        <a class="ev-chip" href="{% url 'acara:tiket_publik' kt %}">{{ kt }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="ev-trust" aria-label="Keunggulan sistem acara">
+  <div class="wrap ev-trust-grid">
+    <div class="ev-trust-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Kuota Kursi Real-Time</span>
+    </div>
+    <div class="ev-trust-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+      <span>E-Ticket QR SVG Instan</span>
+    </div>
+    <div class="ev-trust-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+      <span>Check-in Cepat di Pintu</span>
+    </div>
+    <div class="ev-trust-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+      <span>Rekap Peserta Excel</span>
+    </div>
+  </div>
+</section>
+
+<section class="ev-sec">
+  <div class="wrap">
+    <div class="ev-sec-kepala">
+      <h2>Jadwal acara yang sedang dibuka</h2>
+      <p>Pilih acara yang sesuai kebutuhan tim Anda, isi data singkat, dan simpan E-Ticket QR Anda.</p>
+    </div>
+
+    <nav class="ev-filter" aria-label="Filter kategori acara">
+      <a href="{% url 'acara:beranda_publik' %}"{% if not kat %} class="aktif"{% endif %}>Semua Acara</a>
+      {% for k in kategori_opsi %}
+      <a href="{% url 'acara:beranda_publik' %}?kategori={{ k|urlencode }}"{% if kat == k %} class="aktif"{% endif %}>{{ k }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if daftar %}
+    <div class="ev-grid-3">
+      {% for a in daftar %}
+      <article class="ev-kartu">
+        <div class="ev-kartu-atas">
+          <span class="ev-tag">{{ a.kategori }} · {{ a.get_mode_display }}</span>
+          <span class="ev-harga">{{ a.label_harga }}</span>
+        </div>
+        <div class="ev-kartu-baris-tgl">
+          <div class="ev-tgl-kotak" aria-hidden="true">
+            <strong>{{ a.tanggal_mulai|date:"d" }}</strong>
+            <span>{{ a.tanggal_mulai|date:"M" }}</span>
+          </div>
+          <h3><a href="{% url 'acara:acara_detail' a.slug %}">{{ a.judul }}</a></h3>
+        </div>
+        <p>{{ a.ringkasan }}</p>
+        <ul class="ev-meta-daftar">
+          <li><strong>Waktu:</strong> {{ a.waktu_mulai }} – {{ a.waktu_selesai }}</li>
+          <li><strong>Lokasi:</strong> {{ a.lokasi }}</li>
+        </ul>
+        {% with r=a.ringkasan_rating %}
+        {% if r.jumlah %}
+        <div class="ev-chip-baris">
+          <span class="ev-rating-pill">
+            <span class="ev-bintang" aria-hidden="true"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.96a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.96c.3.921-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.197-1.539-1.118l1.287-3.96a1 1 0 0 0-.364-1.118L2.063 9.387c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.96z"/></svg></span>
+            {{ r.rata }} ({{ r.jumlah }} ulasan)
+          </span>
+        </div>
+        {% endif %}
+        {% endwith %}
+        <progress class="ev-kursi-bar" value="{{ a.jumlah_terdaftar }}" max="{{ a.kuota }}" aria-label="Kursi terisi"></progress>
+        <div class="ev-kartu-bawah">
+          {% if a.bisa_daftar %}
+            <span class="ev-kuota">Sisa {{ a.sisa_kuota }} dari {{ a.kuota }} kursi</span>
+            <a class="ev-btn" href="{% url 'acara:acara_detail' a.slug %}">Daftar →</a>
+          {% else %}
+            <span class="ev-kuota habis">{{ a.get_status_display }}</span>
+            <a class="ev-btn sekunder" href="{% url 'acara:acara_detail' a.slug %}">Detail</a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p>Belum ada acara pada kategori ini.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="ev-sec lembut">
+  <div class="wrap">
+    <div class="ev-sec-kepala">
+      <h2>Alur pendaftaran hingga check-in</h2>
+      <p>Dirancang ringkas agar peserta tidak bingung dan panitia tidak repot merekap daftar hadir manual.</p>
+    </div>
+    <div class="ev-grid-3">
+      <div class="ev-kartu">
+        <span class="ev-no">01</span>
+        <h3>Pilih Acara &amp; Isi Data</h3>
+        <p>Peserta memilih acara yang masih memiliki kuota kursi lalu mengisi nama, email, dan nomor WhatsApp.</p>
+      </div>
+      <div class="ev-kartu">
+        <span class="ev-no">02</span>
+        <h3>Terima E-Ticket QR Instan</h3>
+        <p>Sistem langsung menerbitkan halaman tiket beserta kode QR unik yang bisa dicetak atau disimpan sebagai PDF.</p>
+      </div>
+      <div class="ev-kartu">
+        <span class="ev-no">03</span>
+        <h3>Check-in &amp; Rekap Otomatis</h3>
+        <p>Panitia memverifikasi kode tiket di Meja Check-in, dan laporan kehadiran siap diekspor ke Excel kapan saja.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if ulasan %}
+<section class="ev-sec">
+  <div class="wrap">
+    <div class="ev-sec-kepala">
+      <h2>Penilaian &amp; ulasan peserta{% if rating_rata %} · ★ {{ rating_rata }} / 5 ({{ rating_jml }} ulasan){% endif %}</h2>
+      <p>Ulasan langsung dari peserta yang sudah check-in dan mengikuti rangkaian acara.</p>
+    </div>
+    <div class="ev-grid-3">
+      {% for u in ulasan %}
+      <article class="ev-kartu">
+        <div class="ev-kartu-atas">
+          <div class="ev-bintang" aria-label="{{ u.rating }} dari 5 bintang">
+            {% for _ in u.daftar_bintang %}<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.96a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.96c.3.921-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.197-1.539-1.118l1.287-3.96a1 1 0 0 0-.364-1.118L2.063 9.387c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.96z"/></svg>{% endfor %}
+          </div>
+          <span class="ev-tag">{{ u.acara.kategori }}</span>
+        </div>
+        <p class="ev-ulasan-kutipan">“{{ u.komentar }}”</p>
+        <div class="ev-penulis">
+          {% if forloop.counter == 1 %}
+          <img class="ev-penulis-foto" src="{% static 'img/peserta-1.jpg' %}" alt="Ilustrasi peserta {{ u.nama }}" width="46" height="46" loading="lazy">
+          {% elif forloop.counter == 2 %}
+          <img class="ev-penulis-foto" src="{% static 'img/peserta-2.jpg' %}" alt="Ilustrasi peserta {{ u.nama }}" width="46" height="46" loading="lazy">
+          {% else %}
+          <img class="ev-penulis-foto" src="{% static 'img/peserta-3.jpg' %}" alt="Ilustrasi peserta {{ u.nama }}" width="46" height="46" loading="lazy">
+          {% endif %}
+          <div>
+            <strong>{{ u.nama }}</strong>
+            <span>{% if u.instansi %}{{ u.instansi }} · {% endif %}{{ u.acara.judul|truncatechars:36 }} (Contoh Peserta)</span>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="ev-cta-band">
+  <div class="wrap ev-cta-kotak">
+    <div>
+      <h2>Ingin mencoba sisi Panel Panitia &amp; Meja Check-in?</h2>
+      <p>Masuk ke Dashboard CMS MalikaEvent dengan 1-klik akun demo untuk melihat okupansi peserta dan tes check-in tiket.</p>
+    </div>
+    <div>
+      <a class="ev-btn putih" href="{% url 'inti:beranda' %}">Buka Panel Panitia →</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

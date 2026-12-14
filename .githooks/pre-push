@@ -1,0 +1,28 @@
+#!/bin/sh
+# Tolak push langsung ke main, dan jalankan semua uji sebelum push. Darurat: IZINKAN_MAIN=1 git push ...
+nol=0000000000000000000000000000000000000000
+ada_kirim=0
+while read lokal_ref lokal_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$IZINKAN_MAIN" != "1" ]; then
+    echo "DITOLAK: jangan push langsung ke main. Push cabang, lalu buat Pull Request."
+    exit 1
+  fi
+  [ "$lokal_sha" != "$nol" ] && ada_kirim=1
+done
+[ "$ada_kirim" = "0" ] && exit 0
+
+PY=python; [ -x .venv/Scripts/python ] && PY=.venv/Scripts/python; [ -x .venv/bin/python ] && PY=.venv/bin/python
+if ! $PY -c "import django" > /dev/null 2>&1; then
+  echo "DITOLAK: Django belum terpasang untuk $PY. Siapkan dulu:"
+  echo "  python -m venv .venv && .venv/Scripts/python -m pip install -r requirements.txt   (Linux/macOS: .venv/bin/...)"
+  exit 1
+fi
+echo "Menjalankan uji sebelum push ..."
+# Uji dengan setelan produksi (DEBUG mati), sama seperti di GitHub Actions.
+if ! STARTER_DEBUG=0 STARTER_SECRET_KEY=uji-lokal-bukan-rahasia-0123456789-abcdefghijklmnopqrstuvwxyz STARTER_ALLOWED_HOSTS=localhost,testserver $PY manage.py test > /tmp/starter-uji-push.log 2>&1; then
+  tail -30 /tmp/starter-uji-push.log
+  echo "DITOLAK: ada uji yang gagal, push dibatalkan."
+  exit 1
+fi
+tail -3 /tmp/starter-uji-push.log
+exit 0

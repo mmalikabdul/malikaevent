@@ -1,0 +1,9 @@
+# /etc/<nama-app>/rilis.conf  (root, chmod 644). Dibaca deploy/rilis.sh.
+APP_DIR=/opt/namaapp/app
+VENV=/opt/namaapp/venv
+APP_USER=namaapp
+DB_NAME=namaapp
+LAYANAN=namaapp
+DOMAIN=app.contoh.id
+BACKUP_DIR=/var/lib/namaapp/backup
+LOG=/var/lib/namaapp/rilis.log

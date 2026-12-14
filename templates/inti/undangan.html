@@ -1,0 +1,23 @@
+{% extends "inti/_kartu_akses.html" %}
+{% block judul %}Undangan{% endblock %}
+{% block isi %}
+<div class="kartu-akses">
+  <p class="merek-besar">{{ NAMA_APLIKASI }}</p>
+  <h1>Undangan ke {{ undangan.organisasi.nama }}</h1>
+  <p class="sub">Untuk <b>{{ undangan.email }}</b> sebagai <b>{{ undangan.get_peran_display }}</b>.</p>
+  {% if email_lain %}
+    <p class="galat-form">Anda masuk sebagai {{ user.email }}. Undangan ini untuk email lain. Keluar dulu, lalu buka tautan ini lagi.</p>
+  {% elif perlu_masuk %}
+    <p>Email ini sudah punya akun. Masuk dulu untuk menerima undangan.</p>
+    <a class="btn utama penuh" href="{{ tautan_masuk }}">Masuk</a>
+  {% elif user.is_authenticated %}
+    <form method="post">{% csrf_token %}<button class="btn utama penuh">Terima undangan</button></form>
+  {% else %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "_form.html" %}
+      <button class="btn utama penuh">Buat akun dan bergabung</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

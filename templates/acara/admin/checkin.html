@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block judul %}Meja Check-in QR{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div>
+    <h1>Meja Check-in Peserta</h1>
+    <p class="sub">Pindai kode QR atau ketik kode tiket peserta di pintu masuk acara.</p>
+  </div>
+  <div class="aksi">
+    <a class="btn" href="{% url 'acara:peserta_daftar' %}">Daftar peserta</a>
+  </div>
+</div>
+
+<section class="kartu form-lebar">
+  <form method="get" class="cari" role="search">
+    <label class="sr" for="kode">Kode tiket</label>
+    <input id="kode" type="search" name="kode" value="{{ kode }}" placeholder="Contoh: MEV-2026-0002" autofocus>
+    <button class="btn utama">Cek Tiket</button>
+  </form>
+  {% if contoh %}
+  <div class="chip-baris">
+    <span>Belum check-in (klik untuk tes):</span>
+    {% for kt in contoh %}
+    <a class="chip" href="{% url 'acara:checkin_meja' %}?kode={{ kt|urlencode }}">{{ kt }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+{% if tidak_ada %}
+<div class="galat-form" role="alert">
+  <p>Kode tiket <strong>{{ kode }}</strong> tidak ditemukan di organisasi Anda.</p>
+</div>
+{% endif %}
+
+{% if ditemukan %}
+<section class="kartu sorot form-lebar">
+  <h2>{{ ditemukan.nama }} · <code>{{ ditemukan.kode_tiket }}</code></h2>
+  <dl class="rincian">
+    <dt>Acara</dt><dd>{{ ditemukan.acara.judul }}</dd>
+    <dt>Instansi</dt><dd>{{ ditemukan.instansi|default:"—" }} {% if ditemukan.jabatan %}({{ ditemukan.jabatan }}){% endif %}</dd>
+    <dt>Email</dt><dd>{{ ditemukan.email }}</dd>
+    <dt>Status</dt><dd><strong>{{ ditemukan.get_status_display }}</strong>{% if ditemukan.checkin_pada %} · {{ ditemukan.checkin_pada|date:"d M Y H:i" }}{% endif %}</dd>
+  </dl>
+  {% if ditemukan.status == 'terdaftar' %}
+  <form method="post" class="aksi">
+    {% csrf_token %}
+    <input type="hidden" name="kode" value="{{ ditemukan.kode_tiket }}">
+    <input type="hidden" name="aksi" value="konfirmasi">
+    <button class="btn utama">Konfirmasi Check-in Hadir</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="kartu tabel-wadah">
+  <table>
+    <thead>
+      <tr>
+        <th>Waktu Check-in</th>
+        <th>Kode Tiket</th>
+        <th>Nama</th>
+        <th>Acara</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for x in terbaru %}
+      <tr>
+        <td class="nowrap">{% if x.checkin_pada %}{{ x.checkin_pada|date:"d M H:i" }}{% else %}—{% endif %}</td>
+        <td class="nowrap"><code>{{ x.kode_tiket }}</code></td>
+        <td><a href="{% url 'acara:peserta_rinci' x.pk %}">{{ x.nama }}</a></td>
+        <td>{{ x.acara.judul|truncatechars:45 }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="kosong-sel">Belum ada peserta yang check-in.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

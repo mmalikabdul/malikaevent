@@ -1,0 +1,20 @@
+# /etc/systemd/system/<nama-app>.service
+[Unit]
+Description=Nama Produk (Django + Gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=namaapp
+Group=namaapp
+WorkingDirectory=/opt/namaapp/app
+EnvironmentFile=/etc/namaapp/env
+ExecStart=/opt/namaapp/venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8801 --workers 2 --threads 4 --timeout 60 --access-logfile -
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/namaapp
+
+[Install]
+WantedBy=multi-user.target

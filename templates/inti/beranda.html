@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block judul %}Dashboard CMS{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div>
+    <h1>Dashboard CMS · {{ org.nama }}</h1>
+    <p class="sub">Peran Anda: {{ keanggotaan.get_peran_display }} · {{ jumlah_anggota }} anggota panitia</p>
+  </div>
+  <div class="aksi">
+    {% if bisa_ubah %}<a class="btn utama" href="{% url 'acara:acara_tambah' %}">+ Buat acara baru</a>{% endif %}
+    <a class="btn" href="{% url 'acara:checkin_meja' %}">Meja Check-in QR</a>
+  </div>
+</div>
+
+{% if kpi %}
+<div class="kondisi-baris">
+  <p>
+    <strong>Ringkasan saat ini:</strong>
+    {{ kpi.acara_buka }} dari {{ kpi.total_acara }} acara sedang dibuka, dengan
+    <strong>{{ kpi.total_daftar }} peserta terdaftar</strong> ({{ kpi.total_hadir }} sudah check-in · {{ kpi.tingkat_hadir }}%).
+  </p>
+  <a class="btn kecil" href="{% url 'acara:peserta_ekspor' %}">Ekspor Excel Peserta</a>
+</div>
+
+<section class="kpi-grid" aria-label="Ringkasan acara">
+  <a class="kpi-kartu" href="{% url 'acara:acara_daftar' %}">
+    <span class="kpi-label">Acara dibuka</span>
+    <span class="kpi-nilai">{{ kpi.acara_buka }}</span>
+    <span class="kpi-ket">dari {{ kpi.total_acara }} total acara</span>
+  </a>
+  <a class="kpi-kartu" href="{% url 'acara:peserta_daftar' %}">
+    <span class="kpi-label">Pendaftar aktif</span>
+    <span class="kpi-nilai">{{ kpi.total_daftar }}</span>
+    <span class="kpi-ket">dari {{ kpi.total_kuota }} kuota terbuka</span>
+  </a>
+  <a class="kpi-kartu" href="{% url 'acara:peserta_daftar' %}?status=hadir">
+    <span class="kpi-label">Sudah check-in</span>
+    <span class="kpi-nilai">{{ kpi.total_hadir }}</span>
+    <span class="kpi-ket">{{ kpi.tingkat_hadir }}% tingkat kehadiran</span>
+  </a>
+  <a class="kpi-kartu" href="{% url 'acara:acara_daftar' %}">
+    <span class="kpi-label">Sisa kursi terbuka</span>
+    <span class="kpi-nilai">{{ kpi.sisa_kursi }}</span>
+    <span class="kpi-ket">kursi tersedia di situs publik</span>
+  </a>
+</section>
+{% endif %}
+
+{% if ringkasan_acara %}
+<section class="kartu tabel-wadah">
+  <table>
+    <thead>
+      <tr>
+        <th>Okupansi &amp; Kehadiran per Acara</th>
+        <th>Tanggal</th>
+        <th>Terisi</th>
+        <th class="angka">Pendaftar</th>
+        <th class="angka">Hadir</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in ringkasan_acara %}
+      <tr>
+        <td>
+          <strong>{{ r.obj.judul }}</strong>
+          <div class="sub">{{ r.obj.kategori }} · {{ r.obj.lokasi }} · {{ r.obj.get_status_display }}</div>
+        </td>
+        <td class="nowrap">{{ r.obj.tanggal_mulai|date:"d M Y" }}</td>
+        <td>
+          <progress class="bar-progres" value="{{ r.persen }}" max="100" aria-label="{{ r.persen }}% terisi"></progress>
+          <small class="sub">{{ r.persen }}% terisi</small>
+        </td>
+        <td class="angka nowrap">{{ r.terdaftar }} / {{ r.obj.kuota }}</td>
+        <td class="angka nowrap">{{ r.hadir }}</td>
+        <td class="nowrap">
+          <div class="aksi-sel">
+            <a class="btn kecil" href="{% url 'acara:peserta_daftar' %}?acara={{ r.obj.pk }}">Peserta</a>
+            {% if bisa_ubah %}<a class="btn kecil" href="{% url 'acara:acara_ubah' r.obj.pk %}">Ubah</a>{% endif %}
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<div class="grid-2">
+  <section class="kartu">
+    <h2>Pendaftar terbaru &amp; check-in cepat</h2>
+    {% if peserta_terbaru %}
+    <div class="tabel-wadah">
+      <table>
+        <thead>
+          <tr>
+            <th>Peserta</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for p in peserta_terbaru %}
+          <tr>
+            <td>
+              <strong><a href="{% url 'acara:peserta_rinci' p.pk %}">{{ p.nama }}</a></strong>
+              <div class="sub"><code>{{ p.kode_tiket }}</code> · {{ p.acara.judul|truncatechars:34 }}</div>
+            </td>
+            <td class="nowrap">
+              {% if p.status == 'hadir' %}
+                <span class="lencana lencana-sukses">Hadir</span>
+              {% else %}
+                <span class="lencana lencana-peringatan">Terdaftar</span>
+              {% endif %}
+            </td>
+            <td class="nowrap">
+              {% if bisa_ubah and p.status == 'terdaftar' %}
+              <form method="post" action="{% url 'acara:peserta_hadir' p.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="kembali" value="{% url 'inti:beranda' %}">
+                <button class="btn kecil utama">Check-in</button>
+              </form>
+              {% else %}
+              <a class="btn kecil" href="{% url 'acara:tiket_publik' p.kode_tiket %}" target="_blank" rel="noopener">QR ↗</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="sub">Belum ada peserta terdaftar.</p>
+    {% endif %}
+  </section>
+
+  <section class="kartu">
+    <h2>Aktivitas tim terbaru</h2>
+    {% if aktivitas %}
+    <ul class="daftar-aktivitas">
+      {% for a in aktivitas %}<li><time datetime="{{ a.waktu|date:'c' }}">{{ a.waktu|date:"d M H:i" }}</time> <span>{{ a.pengguna_email|default:"sistem" }}</span> {{ a.ringkasan }}</li>{% endfor %}
+    </ul>
+    <p><a href="{% url 'inti:log_audit' %}">Lihat semua log audit →</a></p>
+    {% else %}
+    <p class="sub">Log aktivitas admin tersedia untuk peran Admin dan Pemilik.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

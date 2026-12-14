@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block judul %}Daftar peserta{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div>
+    <h1>Daftar peserta</h1>
+    <p class="sub">{{ total }} peserta{% if q %} cocok dengan “{{ q }}”{% endif %}</p>
+  </div>
+  <div class="aksi">
+    <a class="btn" href="{% url 'acara:peserta_ekspor' %}{% if acara_id %}?acara={{ acara_id }}{% endif %}">Ekspor Excel</a>
+    <a class="btn utama" href="{% url 'acara:checkin_meja' %}">Meja Check-in QR</a>
+  </div>
+</div>
+
+<form method="get" class="cari" role="search">
+  <label class="sr" for="q">Cari peserta</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Cari kode tiket, nama, email, atau instansi">
+  <select name="acara" aria-label="Filter acara">
+    <option value="">Semua acara</option>
+    {% for a in daftar_acara %}
+    <option value="{{ a.pk }}"{% if acara_id == a.pk|stringformat:"s" %} selected{% endif %}>{{ a.judul|truncatechars:45 }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn">Filter</button>
+</form>
+
+<nav class="tab-filter" aria-label="Filter status kehadiran">
+  <a href="{% url 'acara:peserta_daftar' %}{% if acara_id %}?acara={{ acara_id }}{% endif %}"{% if not st %} class="aktif"{% endif %}>Semua</a>
+  <a href="{% url 'acara:peserta_daftar' %}?status=terdaftar{% if acara_id %}&acara={{ acara_id }}{% endif %}"{% if st == 'terdaftar' %} class="aktif"{% endif %}>Terdaftar</a>
+  <a href="{% url 'acara:peserta_daftar' %}?status=hadir{% if acara_id %}&acara={{ acara_id }}{% endif %}"{% if st == 'hadir' %} class="aktif"{% endif %}>Sudah Check-in</a>
+  <a href="{% url 'acara:peserta_daftar' %}?status=batal{% if acara_id %}&acara={{ acara_id }}{% endif %}"{% if st == 'batal' %} class="aktif"{% endif %}>Dibatalkan</a>
+</nav>
+
+{% if halaman.object_list %}
+<div class="kartu tabel-wadah">
+  <table>
+    <thead>
+      <tr>
+        <th>Kode Tiket</th>
+        <th>Peserta</th>
+        <th>Acara</th>
+        <th>Status</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for x in halaman %}
+      <tr>
+        <td class="nowrap"><code>{{ x.kode_tiket }}</code></td>
+        <td>
+          <strong><a href="{% url 'acara:peserta_rinci' x.pk %}">{{ x.nama }}</a></strong>
+          <div class="sub">{{ x.email }}{% if x.instansi %} · {{ x.instansi }}{% endif %}</div>
+        </td>
+        <td>{{ x.acara.judul|truncatechars:42 }}</td>
+        <td class="nowrap">
+          {% if x.status == 'hadir' %}
+            <span class="lencana lencana-sukses">Hadir</span>
+          {% elif x.status == 'batal' %}
+            <span class="lencana lencana-netral">Batal</span>
+          {% else %}
+            <span class="lencana lencana-peringatan">Terdaftar</span>
+          {% endif %}
+        </td>
+        <td class="nowrap">
+          <div class="aksi-sel">
+            <a class="btn kecil" href="{% url 'acara:tiket_publik' x.kode_tiket %}" target="_blank" rel="noopener">QR ↗</a>
+            {% if request.keanggotaan.peran != 'pembaca' and x.status == 'terdaftar' %}
+              <form method="post" action="{% url 'acara:peserta_hadir' x.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="kembali" value="{{ request.get_full_path }}">
+                <button class="btn kecil utama">Check-in</button>
+              </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "_paginasi.html" %}
+{% else %}
+<div class="kosong"><p>Tidak ada peserta yang sesuai filter.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block judul %}{{ judul }}{% endblock %}
+{% block isi %}
+<p class="remah"><a href="{{ kembali }}">Kembali ke daftar</a> › {{ judul }}</p>
+<div class="kepala"><div><h1>{{ judul }}</h1></div></div>
+<form method="post" class="kartu form-lebar" novalidate>
+  {% csrf_token %}
+  {% include "_form.html" %}
+  <div class="aksi">
+    <button class="btn utama">Simpan</button>
+    <a class="btn" href="{{ kembali }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

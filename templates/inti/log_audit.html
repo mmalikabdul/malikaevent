@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block judul %}Log audit{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <h1>Log audit</h1>
+  <form method="get" class="sebaris">
+    <label for="aksi">Jenis</label>
+    <select id="aksi" name="aksi" data-kirim-otomatis>
+      <option value="">Semua</option>
+      {% for a in daftar_aksi %}<option value="{{ a }}"{% if a == aksi %} selected{% endif %}>{{ a }}</option>{% endfor %}
+    </select>
+    <noscript><button class="btn kecil">Saring</button></noscript>
+  </form>
+</div>
+<div class="kartu tabel-wadah">
+  <table>
+    <thead><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Keterangan</th><th>Perubahan</th></tr></thead>
+    <tbody>
+    {% for a in halaman %}
+      <tr>
+        <td class="nowrap">{{ a.waktu|date:"d M Y H:i:s" }}</td>
+        <td>{{ a.pengguna_email|default:"–" }}</td>
+        <td><code>{{ a.aksi }}</code></td>
+        <td>{{ a.ringkasan }}</td>
+        <td>{% if a.perubahan %}<details><summary>Lihat</summary><ul class="perubahan">{% for k, v in a.perubahan.items %}<li><b>{{ k }}</b>: {{ v }}</li>{% endfor %}</ul></details>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="kosong-sel">Belum ada catatan.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "_paginasi.html" %}
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "acara/publik/base_publik.html" %}
+{% block judul %}E-Ticket {{ p.kode_tiket }} — {{ acara.judul }}{% endblock %}
+{% block isi %}
+<section class="ev-sec lembut">
+  <div class="wrap-sempit">
+    {% if messages %}
+      {% for m in messages %}<div class="ev-alert {% if m.tags == 'info' %}info{% else %}sukses{% endif %}">{{ m }}</div>{% endfor %}
+    {% endif %}
+
+    <article class="ev-tiket">
+      <div class="ev-tiket-atas">
+        <div>
+          <p>{{ nama_penyelenggara }} · E-Ticket Resmi</p>
+          <h1>{{ acara.judul }}</h1>
+          <p>{{ acara.tanggal_mulai|date:"l, d F Y" }} · {{ acara.waktu_mulai }} – {{ acara.waktu_selesai }}</p>
+        </div>
+        <span class="ev-tiket-status{% if p.status == 'hadir' %} hadir{% endif %}">{{ p.get_status_display }}</span>
+      </div>
+
+      <div class="ev-tiket-isi">
+        <div class="ev-tiket-rinci">
+          <div><small>Nama Peserta</small><strong>{{ p.nama }}</strong></div>
+          <div><small>Email</small><strong>{{ p.email }}</strong></div>
+          <div><small>Instansi</small><strong>{{ p.instansi|default:"—" }}</strong></div>
+          <div><small>Jabatan</small><strong>{{ p.jabatan|default:"—" }}</strong></div>
+          <div><small>Lokasi / Format</small><strong>{{ acara.lokasi }} ({{ acara.get_mode_display }})</strong></div>
+          <div><small>Biaya</small><strong>{{ acara.label_harga }}</strong></div>
+        </div>
+
+        <div class="ev-qr-kotak">
+          <img src="{% url 'acara:tiket_qr' p.kode_tiket %}" alt="Kode QR E-Ticket {{ p.kode_tiket }}" width="170" height="170">
+          <div class="ev-kode-besar">{{ p.kode_tiket }}</div>
+          <small>Tunjukkan QR ini di meja check-in</small>
+        </div>
+      </div>
+
+      <div class="ev-tiket-aksi">
+        <a class="ev-btn sekunder" href="{% url 'acara:beranda_publik' %}">← Daftar Acara Lain</a>
+        <div class="aksi">
+          {% if p.status != 'batal' and acara.tautan_online %}
+            {% if acara.mode == 'online' or acara.mode == 'hybrid' %}
+              <a class="ev-btn" href="{% url 'acara:tiket_gabung' p.kode_tiket %}" target="_blank" rel="noopener">Masuk Ruang Zoom &amp; Check-in ↗</a>
+            {% endif %}
+          {% endif %}
+          <button type="button" class="ev-btn sekunder" data-cetak-tiket>Cetak / Simpan PDF</button>
+        </div>
+      </div>
+    </article>
+
+    {% if form_ulasan %}
+    <section class="ev-kartu ev-mt-1">
+      <h3>Beri Penilaian &amp; Ulasan Acara</h3>
+      <p>Anda sudah tercatat hadir. Bagikan penilaian singkat agar penyelenggara bisa terus meningkatkan kualitas acara.</p>
+      <form method="post" class="ev-form" novalidate>
+        {% csrf_token %}
+        <div class="ev-field">
+          <label for="{{ form_ulasan.rating.id_for_label }}">{{ form_ulasan.rating.label }}</label>
+          {{ form_ulasan.rating }}
+        </div>
+        <div class="ev-field">
+          <label for="{{ form_ulasan.komentar.id_for_label }}">{{ form_ulasan.komentar.label }}</label>
+          {{ form_ulasan.komentar }}
+        </div>
+        <div><button class="ev-btn" type="submit">Kirim Penilaian</button></div>
+      </form>
+    </section>
+    {% elif ulasan_ada %}
+    <section class="ev-kartu ev-mt-1">
+      <div class="ev-kartu-atas">
+        <h3>Penilaian Anda untuk Acara Ini</h3>
+        <div class="ev-bintang" aria-label="{{ ulasan_ada.rating }} dari 5 bintang">
+          {% for _ in ulasan_ada.daftar_bintang %}<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.96a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.96c.3.921-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.197-1.539-1.118l1.287-3.96a1 1 0 0 0-.364-1.118L2.063 9.387c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.96z"/></svg>{% endfor %}
+        </div>
+      </div>
+      {% if ulasan_ada.komentar %}<p>{{ ulasan_ada.komentar }}</p>{% endif %}
+    </section>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

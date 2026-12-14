@@ -1,0 +1,369 @@
+/* MalikaEvent — Situs Publik Pendaftaran Acara & E-Ticket QR (Tema Biru Laut Jira, 100% CSP-safe) */
+:root {
+  --utama: #0052cc;
+  --utama-gelap: #0747a6;
+  --utama-muda: #deebff;
+  --gelap: #091e42;
+  --gelap-2: #172b4d;
+  --teks: #172b4d;
+  --teks-redup: #42526e;
+  --teks-tipis: #5e6c84;
+  --garis: #dfe1e6;
+  --garis-kuat: #c1c7d0;
+  --latar: #ffffff;
+  --latar-lembut: #f4f5f7;
+  --sukses: #006644;
+  --sukses-muda: #e3fcef;
+  --bahaya: #bf2600;
+  --bahaya-muda: #ffebe6;
+  --emas: #ff991f;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --bayang-sm: 0 1px 2px rgba(9, 30, 66, .08);
+  --bayang: 0 8px 20px -6px rgba(9, 30, 66, .16), 0 1px 3px rgba(9, 30, 66, .08);
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--latar); color: var(--teks); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: var(--utama); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--utama); outline-offset: 2px; }
+
+.wrap { max-width: 1140px; margin: 0 auto; padding: 0 1.25rem; }
+.wrap-sempit { max-width: 780px; margin: 0 auto; padding: 0 1.25rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Pita Mode Demo */
+.pita-demo { background: #0747a6; color: #deebff; font-size: .84rem; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+.pita-demo .wrap { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .5rem; padding-bottom: .5rem; flex-wrap: wrap; }
+.pita-demo b { color: #fff; }
+.pita-demo a { color: #fff; background: rgba(255, 255, 255, .12); padding: .24rem .7rem; border-radius: 6px; font-weight: 600; font-size: .8rem; text-decoration: none; }
+.pita-demo a:hover { background: rgba(255, 255, 255, .22); }
+
+/* Header */
+.ev-header { position: sticky; top: 0; z-index: 40; background: var(--gelap); border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.ev-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 68px; }
+.ev-merek { display: inline-flex; align-items: center; gap: .6rem; color: #fff; font-weight: 700; font-size: 1.02rem; text-decoration: none; }
+.ev-merek:hover { text-decoration: none; }
+.ev-tanda { width: 34px; height: 34px; border-radius: 9px; background: var(--utama); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: .95rem; }
+.ev-nav { display: flex; align-items: center; gap: .3rem; }
+.ev-nav a { color: rgba(255, 255, 255, .82); font-size: .93rem; font-weight: 500; padding: .42rem .8rem; border-radius: 8px; text-decoration: none; }
+.ev-nav a:hover { color: #fff; background: rgba(255, 255, 255, .1); text-decoration: none; }
+.ev-nav a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, .16); font-weight: 600; }
+.ev-nav a.ev-cta { background: #fff; color: var(--gelap); font-weight: 600; margin-left: .4rem; }
+.ev-nav a.ev-cta:hover { background: #f1f5f9; }
+.ev-menu-btn { display: none; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .08); color: #fff; border-radius: 8px; padding: .38rem .75rem; font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Hero Berfoto + Animasi 2D (Tema Biru Laut Jira) */
+.ev-hero {
+  position: relative;
+  overflow: hidden;
+  background-color: #091e42;
+  background-image:
+    linear-gradient(115deg, rgba(9, 30, 66, .95) 0%, rgba(7, 71, 166, .89) 100%),
+    url("../img/hero-acara.jpg");
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  padding: 4.25rem 0 3.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+.ev-kanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.ev-hero > .wrap, .ev-kepala > .wrap { position: relative; z-index: 1; }
+.ev-hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 2.5rem; align-items: center; }
+.ev-eyebrow {
+  display: inline-block;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: .26rem .7rem;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .14);
+  color: #deebff;
+  border: 1px solid rgba(255, 255, 255, .2);
+  margin-bottom: .8rem;
+}
+.ev-hero h1 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); line-height: 1.14; letter-spacing: -.03em; margin: 0 0 .85rem; }
+.ev-hero p { color: #cbd5e1; margin: 0 0 1.5rem; max-width: 54ch; font-size: 1.04rem; }
+.ev-hero-angka { display: flex; gap: 2rem; flex-wrap: wrap; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, .16); }
+.ev-hero-angka strong { display: block; font-size: 1.4rem; font-weight: 800; color: #fff; line-height: 1.2; }
+.ev-hero-angka span { font-size: .83rem; color: #cbd5e1; }
+
+/* Kartu Cek Tiket di Hero */
+.ev-cek-kartu {
+  background: #fff;
+  color: var(--teks);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: 0 20px 44px -16px rgba(0, 0, 0, .4);
+}
+.ev-cek-kartu h2 { font-size: 1.1rem; margin: 0 0 .35rem; color: var(--teks); }
+.ev-cek-kartu p { color: var(--teks-redup); font-size: .9rem; margin: 0 0 1rem; }
+.ev-cari-form { display: flex; gap: .5rem; }
+.ev-cari-form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  padding: .65rem .8rem;
+  border: 1px solid var(--garis-kuat);
+  border-radius: 9px;
+  color: var(--teks);
+}
+.ev-cari-form input:focus { border-color: var(--utama); outline: none; }
+.ev-chip-baris { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin-top: .85rem; font-size: .82rem; color: var(--teks-tipis); }
+.ev-chip { padding: .2rem .58rem; border-radius: 6px; background: var(--latar-lembut); border: 1px solid var(--garis); color: var(--teks); font-weight: 600; font-size: .8rem; text-decoration: none; }
+.ev-chip:hover { border-color: var(--utama); color: var(--utama); text-decoration: none; }
+
+/* Kepala Halaman Dalam */
+.ev-kepala {
+  position: relative;
+  overflow: hidden;
+  background-color: #091e42;
+  background-image:
+    linear-gradient(115deg, rgba(9, 30, 66, .95) 0%, rgba(7, 71, 166, .89) 100%),
+    url("../img/hero-acara.jpg");
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  padding: 3rem 0 2.75rem;
+}
+.ev-kepala h1 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.18; margin: 0 0 .5rem; }
+.ev-kepala p { color: #cbd5e1; margin: 0; max-width: 64ch; }
+
+/* Tombol */
+.ev-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding: .68rem 1.2rem;
+  border-radius: 9px;
+  border: 1px solid var(--utama);
+  background: var(--utama);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  font-size: .94rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+.ev-btn:hover { background: var(--utama-gelap); border-color: var(--utama-gelap); text-decoration: none; }
+.ev-btn.sekunder { background: #fff; color: var(--teks); border-color: var(--garis-kuat); }
+.ev-btn.sekunder:hover { background: var(--latar-lembut); }
+.ev-btn.penuh { width: 100%; }
+
+/* Strip Keunggulan Ringkas */
+.ev-trust { background: var(--latar-lembut); border-bottom: 1px solid var(--garis); padding: 1.25rem 0; }
+.ev-trust-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.ev-trust-item { display: flex; align-items: center; gap: .6rem; font-size: .88rem; font-weight: 600; color: var(--teks-redup); }
+.ev-trust-item svg { width: 20px; height: 20px; color: var(--utama); flex-shrink: 0; }
+
+/* Seksi & Filter */
+.ev-sec { padding: 4rem 0; }
+.ev-sec.lembut { background: var(--latar-lembut); border-top: 1px solid var(--garis); border-bottom: 1px solid var(--garis); }
+.ev-sec-kepala { margin-bottom: 1.75rem; }
+.ev-sec-kepala h2 { font-size: clamp(1.45rem, 2.5vw, 1.95rem); letter-spacing: -.02em; margin: 0 0 .35rem; }
+.ev-sec-kepala p { margin: 0; color: var(--teks-redup); max-width: 60ch; }
+.ev-filter { display: flex; gap: .45rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+.ev-filter a { padding: .42rem .9rem; border-radius: 99px; border: 1px solid var(--garis); background: #fff; color: var(--teks-redup); font-size: .9rem; font-weight: 500; text-decoration: none; }
+.ev-filter a.aktif { background: var(--utama); border-color: var(--utama); color: #fff; font-weight: 600; }
+
+/* Lencana Tanggal Kalender + Progress Kursi di Kartu */
+.ev-kartu-baris-tgl { display: flex; align-items: center; gap: .85rem; margin-bottom: .9rem; }
+.ev-tgl-kotak {
+  width: 50px;
+  height: 52px;
+  border-radius: 8px;
+  background: var(--utama-muda);
+  border: 1px solid #b3d4ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1.1;
+}
+.ev-tgl-kotak strong { font-size: 1.15rem; font-weight: 800; color: var(--utama); }
+.ev-tgl-kotak span { font-size: .7rem; font-weight: 700; text-transform: uppercase; color: var(--utama-gelap); }
+progress.ev-kursi-bar {
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 99px;
+  background: var(--latar-lembut);
+  overflow: hidden;
+  display: block;
+  margin-bottom: .75rem;
+}
+progress.ev-kursi-bar::-webkit-progress-bar { background: var(--latar-lembut); border-radius: 99px; }
+progress.ev-kursi-bar::-webkit-progress-value { background: var(--utama); border-radius: 99px; }
+progress.ev-kursi-bar::-moz-progress-bar { background: var(--utama); border-radius: 99px; }
+
+/* Alur 3 Langkah & CTA Panitia */
+.ev-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 99px;
+  background: var(--utama);
+  color: #fff;
+  font-weight: 700;
+  font-size: .85rem;
+  margin-bottom: .75rem;
+}
+.ev-cta-band { background: var(--gelap); color: #fff; padding: 3.5rem 0; }
+.ev-cta-kotak { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.ev-cta-kotak h2 { font-size: clamp(1.4rem, 2.4vw, 1.85rem); margin: 0 0 .4rem; color: #fff; }
+.ev-cta-kotak p { margin: 0; color: #cbd5e1; max-width: 56ch; }
+.ev-btn.putih { background: #fff; color: var(--gelap); border-color: #fff; }
+.ev-btn.putih:hover { background: #f1f5f9; }
+
+/* Grid & Kartu Acara */
+.ev-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.35rem; }
+.ev-grid-detail { display: grid; grid-template-columns: 1.25fr .75fr; gap: 2rem; align-items: start; }
+.ev-kartu {
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  padding: 1.4rem;
+  box-shadow: var(--bayang-sm);
+  display: flex;
+  flex-direction: column;
+}
+.ev-kartu:hover { border-color: var(--garis-kuat); box-shadow: var(--bayang); }
+.ev-kartu-atas { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .85rem; }
+.ev-tag { display: inline-block; font-size: .76rem; font-weight: 600; padding: .18rem .58rem; border-radius: 6px; background: var(--latar-lembut); border: 1px solid var(--garis); color: var(--teks-redup); }
+.ev-harga { font-size: .82rem; font-weight: 700; color: var(--utama); background: var(--utama-muda); padding: .18rem .6rem; border-radius: 99px; }
+.ev-kartu h3 { font-size: 1.12rem; line-height: 1.35; margin: 0 0 .5rem; }
+.ev-kartu h3 a { color: var(--teks); }
+.ev-kartu h3 a:hover { color: var(--utama); text-decoration: none; }
+.ev-kartu p { color: var(--teks-redup); font-size: .93rem; margin: 0 0 1rem; }
+.ev-meta-daftar { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: .3rem; font-size: .87rem; color: var(--teks-redup); }
+.ev-kartu-bawah { margin-top: auto; padding-top: .9rem; border-top: 1px solid var(--garis); display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .88rem; }
+.ev-kuota { font-weight: 600; color: var(--sukses); }
+.ev-kuota.habis { color: var(--bahaya); }
+
+/* Detail Acara: Agenda, Pembicara, Form */
+.ev-prosa p { margin: 0 0 1rem; line-height: 1.75; }
+.ev-blok { margin-top: 2rem; }
+.ev-blok h2 { font-size: 1.2rem; margin: 0 0 .85rem; }
+.ev-agenda { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
+.ev-agenda li { display: flex; gap: 1rem; padding: .75rem 1rem; border: 1px solid var(--garis); border-radius: 10px; background: var(--latar-lembut); }
+.ev-agenda strong { white-space: nowrap; color: var(--utama); font-size: .88rem; }
+.ev-pembicara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.ev-pembicara-item { border: 1px solid var(--garis); border-radius: 10px; padding: .9rem 1rem; background: #fff; }
+.ev-pembicara-item strong { display: block; color: var(--teks); }
+.ev-pembicara-item span { font-size: .86rem; color: var(--teks-redup); }
+
+.ev-form { display: flex; flex-direction: column; gap: .9rem; }
+.ev-field { display: flex; flex-direction: column; gap: .3rem; }
+.ev-field label { font-size: .88rem; font-weight: 600; }
+.ev-field input { font: inherit; padding: .62rem .8rem; border: 1px solid var(--garis-kuat); border-radius: 8px; width: 100%; }
+.ev-field input:focus { border-color: var(--utama); outline: none; }
+.ev-galat { color: var(--bahaya); font-size: .84rem; }
+.ev-alert { padding: .85rem 1rem; border-radius: 10px; margin-bottom: 1rem; font-size: .92rem; border: 1px solid transparent; }
+.ev-alert.sukses { background: var(--sukses-muda); color: var(--sukses); border-color: #bbf7d0; }
+.ev-alert.info { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.ev-alert.galat { background: var(--bahaya-muda); color: var(--bahaya); border-color: #fecaca; }
+.jebakan { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Kartu E-Ticket QR */
+.ev-tiket {
+  background: #fff;
+  border: 1px solid var(--garis-kuat);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--bayang);
+}
+.ev-tiket-atas {
+  background: linear-gradient(125deg, #091e42 0%, #0747a6 100%);
+  color: #fff;
+  padding: 1.5rem 1.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.ev-tiket-atas h1 { font-size: 1.35rem; margin: .25rem 0 .25rem; }
+.ev-tiket-atas p { margin: 0; color: #deebff; font-size: .9rem; }
+.ev-tiket-status { padding: .28rem .75rem; border-radius: 99px; font-size: .82rem; font-weight: 700; background: #fff; color: var(--gelap); }
+.ev-tiket-status.hadir { background: #dcfce7; color: #166534; }
+.ev-tiket-isi {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 1.75rem;
+  padding: 1.75rem;
+  align-items: center;
+}
+.ev-tiket-rinci { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.ev-tiket-rinci small { display: block; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--teks-tipis); }
+.ev-tiket-rinci strong { display: block; font-size: .98rem; color: var(--teks); }
+.ev-qr-kotak {
+  text-align: center;
+  padding: 1rem;
+  border: 1px dashed var(--garis-kuat);
+  border-radius: 12px;
+  background: var(--latar-lembut);
+}
+.ev-qr-kotak img { width: 170px; height: 170px; margin: 0 auto .5rem; display: block; background: #fff; padding: 6px; border-radius: 8px; }
+.ev-kode-besar { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.02rem; font-weight: 700; letter-spacing: .05em; color: var(--teks); }
+.ev-tiket-aksi { padding: 1rem 1.75rem; background: var(--latar-lembut); border-top: 1px solid var(--garis); display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
+
+/* Rating & Ulasan Peserta */
+.ev-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--teks);
+  background: #fffae6;
+  border: 1px solid #ffe380;
+  padding: .2rem .6rem;
+  border-radius: 99px;
+}
+.ev-bintang { display: inline-flex; gap: .12rem; color: var(--emas); vertical-align: middle; }
+.ev-bintang svg { width: 15px; height: 15px; }
+.ev-ulasan-kutipan { font-size: .95rem; line-height: 1.65; color: var(--teks); margin: .6rem 0 1rem; }
+.ev-penulis { margin-top: auto; padding-top: .85rem; border-top: 1px solid var(--garis); display: flex; align-items: center; gap: .75rem; }
+.ev-penulis-foto { width: 46px; height: 46px; border-radius: 99px; object-fit: cover; border: 1px solid var(--garis-kuat); flex-shrink: 0; }
+.ev-penulis strong { display: block; font-size: .92rem; color: var(--teks); }
+.ev-penulis span { display: block; font-size: .82rem; color: var(--teks-tipis); }
+.ev-field select, .ev-field textarea {
+  font: inherit;
+  padding: .62rem .8rem;
+  border: 1px solid var(--garis-kuat);
+  border-radius: 8px;
+  width: 100%;
+  background: #fff;
+}
+.ev-field select:focus, .ev-field textarea:focus { border-color: var(--utama); outline: none; }
+.ev-mt-1 { margin-top: 1.25rem; }
+
+/* Footer */
+.ev-footer { background: var(--latar-lembut); border-top: 1px solid var(--garis); padding: 2rem 0; font-size: .88rem; color: var(--teks-redup); }
+.ev-footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+@media (max-width: 920px) {
+  .ev-hero-grid, .ev-grid-detail { grid-template-columns: 1fr; }
+  .ev-grid-3, .ev-trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .ev-menu-btn { display: inline-flex; }
+  .ev-nav { display: none; position: absolute; left: 0; right: 0; top: 68px; background: var(--gelap); flex-direction: column; align-items: stretch; padding: .75rem 1.25rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+  .ev-nav.terbuka { display: flex; }
+  .ev-nav a.ev-cta { margin-left: 0; text-align: center; margin-top: .35rem; }
+  .ev-grid-3, .ev-pembicara, .ev-tiket-isi, .ev-tiket-rinci { grid-template-columns: 1fr; }
+  .ev-cari-form { flex-direction: column; }
+}
+@media print {
+  .pita-demo, .ev-header, .ev-footer, .ev-tiket-aksi { display: none; }
+  body { background: #fff; }
+  .ev-tiket { box-shadow: none; border: 1px solid #94a3b8; }
+}

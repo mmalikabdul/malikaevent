@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block judul %}Belum ada organisasi{% endblock %}
+{% block isi %}
+<div class="kosong">
+  <h1>Anda belum tergabung di organisasi mana pun</h1>
+  <p>Minta admin organisasi mengirim tautan undangan, atau buat organisasi sendiri.</p>
+  <a class="btn utama" href="{% url 'inti:org_baru' %}">Buat organisasi</a>
+</div>
+{% endblock %}

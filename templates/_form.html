@@ -1,0 +1,10 @@
+{% if form.non_field_errors %}<div class="galat-form" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+{% for f in form.hidden_fields %}{{ f }}{% endfor %}
+{% for f in form.visible_fields %}
+<div class="isian{% if f.errors %} ada-galat{% endif %}">
+  <label for="{{ f.id_for_label }}">{{ f.label }}{% if not f.field.required %} <span class="opsional">(opsional)</span>{% endif %}</label>
+  {{ f }}
+  {% if f.help_text %}<small class="bantuan">{{ f.help_text|safe }}</small>{% endif %}
+  {% for e in f.errors %}<small class="galat">{{ e }}</small>{% endfor %}
+</div>
+{% endfor %}

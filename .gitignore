@@ -1,0 +1,17 @@
+# Rahasia & data lokal: tidak pernah masuk Git
+.env
+data/
+*.sqlite3
+*.db
+*.dump
+*.key
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.coverage
+htmlcov/
+# Editor
+.vscode/
+.idea/

@@ -1,0 +1,15 @@
+{% extends "inti/_kartu_akses.html" %}
+{% block judul %}Daftar{% endblock %}
+{% block isi %}
+<div class="kartu-akses">
+  <p class="merek-besar">{{ NAMA_APLIKASI }}</p>
+  <h1>Buat akun</h1>
+  <p class="sub">Akun Anda menjadi pemilik organisasi baru. Anggota tim bisa diundang setelahnya.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "_form.html" %}
+    <button class="btn utama penuh">Daftar</button>
+  </form>
+  <p class="catatan-bawah">Sudah punya akun? <a href="{% url 'inti:masuk' %}">Masuk</a></p>
+</div>
+{% endblock %}

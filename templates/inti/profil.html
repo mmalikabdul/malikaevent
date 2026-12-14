@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block judul %}Profil{% endblock %}
+{% block isi %}
+<div class="kepala"><h1>Profil</h1></div>
+<form method="post" class="kartu form-sempit" novalidate>
+  {% csrf_token %}
+  <div class="isian"><label>Email</label><input type="email" value="{{ user.email }}" disabled></div>
+  {% include "_form.html" %}
+  <div class="aksi"><button class="btn utama">Simpan</button><a class="btn" href="{% url 'inti:ganti_sandi' %}">Ganti kata sandi</a></div>
+</form>
+{% if daftar_org %}
+<section class="kartu form-sempit">
+  <h2>Organisasi Anda</h2>
+  <ul>{% for k in daftar_org %}<li>{{ k.organisasi.nama }} · {{ k.get_peran_display }}</li>{% endfor %}</ul>
+  <a class="btn" href="{% url 'inti:org_baru' %}">Buat organisasi baru</a>
+</section>
+{% endif %}
+{% endblock %}

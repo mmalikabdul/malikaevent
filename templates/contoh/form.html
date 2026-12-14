@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block judul %}{{ judul }}{% endblock %}
+{% block isi %}
+<p class="remah"><a href="{% url 'contoh:daftar' %}">Kontak</a> › {{ judul }}</p>
+<div class="kepala"><h1>{{ judul }}</h1></div>
+<form method="post" class="kartu form-sempit" novalidate>
+  {% csrf_token %}
+  {% include "_form.html" %}
+  <div class="aksi">
+    <button class="btn utama">Simpan</button>
+    <a class="btn" href="{% if x %}{% url 'contoh:rinci' x.pk %}{% else %}{% url 'contoh:daftar' %}{% endif %}">Batal</a>
+  </div>
+</form>
+{% endblock %}

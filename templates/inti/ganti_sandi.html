@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block judul %}Ganti kata sandi{% endblock %}
+{% block isi %}
+<div class="kepala"><h1>Ganti kata sandi</h1></div>
+<form method="post" class="kartu form-sempit" novalidate>
+  {% csrf_token %}
+  {% include "_form.html" %}
+  <div class="aksi"><button class="btn utama">Ganti</button><a class="btn" href="{% url 'inti:profil' %}">Batal</a></div>
+</form>
+{% endblock %}

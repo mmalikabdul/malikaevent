@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block judul %}Daftar acara{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div>
+    <h1>Kelola acara</h1>
+    <p class="sub">{{ daftar|length }} acara tercatat{% if q %} cocok dengan “{{ q }}”{% endif %}</p>
+  </div>
+  <div class="aksi">
+    <a class="btn" href="{% url 'acara:beranda_publik' %}" target="_blank" rel="noopener">Lihat katalog publik ↗</a>
+    {% if request.keanggotaan.peran != 'pembaca' %}
+      <a class="btn utama" href="{% url 'acara:acara_tambah' %}">Buat acara baru</a>
+    {% endif %}
+  </div>
+</div>
+
+<form method="get" class="cari" role="search">
+  <label class="sr" for="q">Cari acara</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Cari judul, kategori, atau lokasi">
+  <button class="btn">Cari</button>
+</form>
+
+{% if daftar %}
+<div class="kartu tabel-wadah">
+  <table>
+    <thead>
+      <tr>
+        <th>Acara</th>
+        <th>Tanggal</th>
+        <th>Terdaftar / Kuota</th>
+        <th>Hadir</th>
+        <th>Status</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for x in daftar %}
+      <tr>
+        <td>
+          <strong>{{ x.judul }}</strong>
+          <div class="sub">{{ x.kategori }} · {{ x.lokasi }} · {{ x.label_harga }}</div>
+        </td>
+        <td class="nowrap">{{ x.tanggal_mulai|date:"d M Y" }}</td>
+        <td class="nowrap">{{ x.jumlah_terdaftar }} / {{ x.kuota }}</td>
+        <td class="nowrap">{{ x.jumlah_hadir }}</td>
+        <td class="nowrap">
+          {% if x.status == 'buka' %}
+            <span class="lencana lencana-sukses">Dibuka</span>
+          {% elif x.status == 'draf' %}
+            <span class="lencana lencana-peringatan">Draf</span>
+          {% else %}
+            <span class="lencana lencana-netral">{{ x.get_status_display }}</span>
+          {% endif %}
+        </td>
+        <td class="nowrap">
+          <div class="aksi-sel">
+            {% if x.status != 'draf' %}
+              <a class="btn kecil" href="{% url 'acara:acara_detail' x.slug %}" target="_blank" rel="noopener">Publik ↗</a>
+            {% endif %}
+            <a class="btn kecil" href="{% url 'acara:peserta_daftar' %}?acara={{ x.pk }}">Peserta</a>
+            {% if request.keanggotaan.peran != 'pembaca' %}
+              <a class="btn kecil" href="{% url 'acara:acara_ubah' x.pk %}">Ubah</a>
+              <form method="post" action="{% url 'acara:acara_hapus' x.pk %}" data-konfirmasi="Hapus acara '{{ x.judul }}' beserta seluruh datanya?">
+                {% csrf_token %}
+                <button class="btn kecil bahaya">Hapus</button>
+              </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="kosong">
+  <p>Belum ada acara.</p>
+  {% if request.keanggotaan.peran != 'pembaca' %}
+    <a class="btn utama" href="{% url 'acara:acara_tambah' %}">Buat acara pertama</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

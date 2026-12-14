@@ -1,0 +1,9 @@
+{% extends "inti/_kartu_akses.html" %}
+{% block judul %}Undangan tidak berlaku{% endblock %}
+{% block isi %}
+<div class="kartu-akses">
+  <h1>Undangan tidak berlaku</h1>
+  <p>Tautan ini sudah dipakai, dibatalkan, atau kedaluwarsa. Minta admin organisasi membuat undangan baru.</p>
+  <a class="btn penuh" href="{% url 'inti:masuk' %}">Ke halaman masuk</a>
+</div>
+{% endblock %}

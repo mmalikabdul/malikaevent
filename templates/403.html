@@ -1,0 +1,5 @@
+{% extends "inti/_kartu_akses.html" %}
+{% block judul %}Akses ditolak{% endblock %}
+{% block isi %}
+<div class="kartu-akses"><h1>Akses ditolak</h1><p>Peran Anda di organisasi ini tidak mengizinkan tindakan tersebut.</p><a class="btn penuh" href="{% url 'inti:beranda' %}">Ke beranda</a></div>
+{% endblock %}

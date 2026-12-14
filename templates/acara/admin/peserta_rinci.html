@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block judul %}Peserta {{ x.nama }}{% endblock %}
+{% block isi %}
+<p class="remah"><a href="{% url 'acara:peserta_daftar' %}">Daftar peserta</a> › {{ x.kode_tiket }}</p>
+<div class="kepala">
+  <div>
+    <h1>{{ x.nama }}</h1>
+    <p class="sub">{{ x.kode_tiket }} · {{ x.acara.judul }}</p>
+  </div>
+  <div class="aksi">
+    <a class="btn" href="{% url 'acara:tiket_publik' x.kode_tiket %}" target="_blank" rel="noopener">Lihat E-Ticket QR ↗</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="kartu">
+    <h2>Identitas peserta</h2>
+    <dl class="rincian">
+      <dt>Kode tiket</dt><dd><code>{{ x.kode_tiket }}</code></dd>
+      <dt>Nama</dt><dd>{{ x.nama }}</dd>
+      <dt>Email</dt><dd>{{ x.email }}</dd>
+      <dt>WhatsApp</dt><dd>{{ x.whatsapp|default:"—" }}</dd>
+      <dt>Instansi</dt><dd>{{ x.instansi|default:"—" }}</dd>
+      <dt>Jabatan</dt><dd>{{ x.jabatan|default:"—" }}</dd>
+      <dt>Check-in</dt><dd>{% if x.checkin_pada %}{{ x.checkin_pada|date:"d M Y H:i" }} ({{ x.checkin_oleh }}){% else %}Belum check-in{% endif %}</dd>
+    </dl>
+  </section>
+
+  <section class="kartu">
+    <h2>Status kehadiran</h2>
+    {% if request.keanggotaan.peran != 'pembaca' %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "_form.html" %}
+      <div class="aksi">
+        <button class="btn utama">Simpan perubahan</button>
+        <a class="btn" href="{% url 'acara:peserta_daftar' %}">Kembali</a>
+      </div>
+    </form>
+    {% else %}
+    <p>Status: <strong>{{ x.get_status_display }}</strong></p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block judul %}Anggota{% endblock %}
+{% block isi %}
+<div class="kepala"><h1>Anggota {{ org.nama }}</h1></div>
+
+{% if tautan_baru %}
+<div class="kartu sorot" role="status">
+  <h2>Tautan undangan siap</h2>
+  <p>Kirim tautan ini ke orang yang diundang (lewat email atau WhatsApp). Tautan hanya ditampilkan sekali dan berlaku {{ berlaku_hari }} hari.</p>
+  <div class="salin"><input id="tautan-undangan" type="text" readonly value="{{ tautan_baru }}"><button class="btn" type="button" data-salin="#tautan-undangan">Salin</button></div>
+</div>
+{% endif %}
+
+<section class="kartu">
+  <h2>Undang anggota</h2>
+  <form method="post" class="form-baris" novalidate>
+    {% csrf_token %}
+    {% include "_form.html" %}
+    <button class="btn utama">Buat tautan undangan</button>
+  </form>
+  <p class="bantuan">Peran: <b>Pembaca</b> hanya melihat · <b>Anggota</b> menambah dan mengubah data · <b>Admin</b> juga mengatur anggota dan melihat log audit · <b>Pemilik</b> memegang semua hak.</p>
+</section>
+
+<section class="kartu">
+  <h2>Daftar anggota</h2>
+  <div class="tabel-wadah">
+  <table>
+    <thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Bergabung</th><th><span class="sr">Aksi</span></th></tr></thead>
+    <tbody>
+    {% for k in daftar_anggota %}
+      <tr>
+        <td>{{ k.pengguna.nama }}{% if k.pengguna_id == user.id %} <span class="lencana">Anda</span>{% endif %}</td>
+        <td>{{ k.pengguna.email }}</td>
+        <td>
+          {% if k.bisa_diatur %}
+          <form method="post" action="{% url 'inti:anggota_ubah_peran' k.pk %}" class="sebaris">
+            {% csrf_token %}
+            <label class="sr" for="peran-{{ k.pk }}">Peran {{ k.pengguna.nama }}</label>
+            <select id="peran-{{ k.pk }}" name="peran" data-kirim-otomatis>
+              {% for nilai, label in pilihan_peran %}<option value="{{ nilai }}"{% if nilai == k.peran %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <noscript><button class="btn kecil">Ubah</button></noscript>
+          </form>
+          {% else %}{{ k.get_peran_display }}{% endif %}
+        </td>
+        <td>{{ k.dibuat|date:"d M Y" }}</td>
+        <td>
+          {% if k.bisa_diatur %}
+          <form method="post" action="{% url 'inti:anggota_keluarkan' k.pk %}" data-konfirmasi="Keluarkan {{ k.pengguna.nama }} dari organisasi?">
+            {% csrf_token %}<button class="btn kecil bahaya">Keluarkan</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+{% if undangan %}
+<section class="kartu">
+  <h2>Undangan menunggu</h2>
+  <div class="tabel-wadah">
+  <table>
+    <thead><tr><th>Email</th><th>Peran</th><th>Berlaku sampai</th><th><span class="sr">Aksi</span></th></tr></thead>
+    <tbody>
+    {% for u in undangan %}
+      <tr><td>{{ u.email }}</td><td>{{ u.get_peran_display }}</td><td>{{ u.kedaluwarsa|date:"d M Y H:i" }}</td>
+        <td><form method="post" action="{% url 'inti:undangan_batal' u.pk %}">{% csrf_token %}<button class="btn kecil">Batalkan</button></form></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

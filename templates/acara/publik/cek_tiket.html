@@ -1,0 +1,54 @@
+{% extends "acara/publik/base_publik.html" %}
+{% block judul %}Cek E-Ticket — {{ nama_penyelenggara }}{% endblock %}
+{% block isi %}
+<section class="ev-kepala">
+  <canvas class="ev-kanvas" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="ev-eyebrow">E-Ticket QR</span>
+    <h1>Cek &amp; Buka Kembali E-Ticket</h1>
+    <p>Masukkan kode tiket (misal <strong>MEV-2026-0001</strong>) atau email yang Anda pakai saat mendaftar.</p>
+  </div>
+</section>
+
+<section class="ev-sec">
+  <div class="wrap-sempit">
+    <div class="ev-kartu">
+      <form class="ev-cari-form" method="get" action="{% url 'acara:cek_tiket' %}">
+        <label class="sr" for="q-tiket">Kode tiket atau email</label>
+        <input id="q-tiket" type="search" name="q" value="{{ q }}" placeholder="Masukkan kode tiket atau email" required>
+        <button class="ev-btn" type="submit">Cari Tiket</button>
+      </form>
+      {% if contoh_tiket %}
+      <div class="ev-chip-baris">
+        <span>Tiket demo siap coba:</span>
+        {% for kt in contoh_tiket %}
+        <a class="ev-chip" href="{% url 'acara:tiket_publik' kt %}">{{ kt }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if dicari and not hasil %}
+    <div class="ev-alert galat" role="alert">
+      Tidak ditemukan tiket untuk <strong>{{ q }}</strong>. Pastikan penulisan kode tiket atau email sudah benar.
+    </div>
+    {% endif %}
+
+    {% if hasil %}
+    <div class="ev-blok">
+      <h2>Tiket Ditemukan ({{ hasil|length }})</h2>
+      <ul class="ev-agenda">
+        {% for p in hasil %}
+        <li>
+          <strong>{{ p.kode_tiket }}</strong>
+          <span>
+            <a href="{% url 'acara:tiket_publik' p.kode_tiket %}"><strong>{{ p.acara.judul }}</strong></a> — {{ p.nama }} ({{ p.get_status_display }})
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends "acara/publik/base_publik.html" %}
+{% block judul %}{{ acara.judul }} — {{ nama_penyelenggara }}{% endblock %}
+{% block deskripsi %}{{ acara.ringkasan }}{% endblock %}
+{% block isi %}
+<section class="ev-kepala">
+  <canvas class="ev-kanvas" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="ev-eyebrow">{{ acara.kategori }} · {{ acara.get_mode_display }} · {{ acara.label_harga }}</span>
+    <h1>{{ acara.judul }}</h1>
+    <p>{{ acara.tanggal_mulai|date:"l, d F Y" }} · {{ acara.waktu_mulai }} – {{ acara.waktu_selesai }} · {{ acara.lokasi }}</p>
+  </div>
+</section>
+
+<section class="ev-sec">
+  <div class="wrap ev-grid-detail">
+    <div>
+      <div class="ev-prosa">
+        {% for par in acara.paragraf_deskripsi %}
+        <p>{{ par }}</p>
+        {% endfor %}
+      </div>
+
+      {% if acara.alamat %}
+      <div class="ev-blok">
+        <h2>Lokasi &amp; Akses</h2>
+        <p><strong>{{ acara.lokasi }}</strong><br>{{ acara.alamat }}</p>
+      </div>
+      {% endif %}
+
+      {% if acara.daftar_pembicara %}
+      <div class="ev-blok">
+        <h2>Pembicara</h2>
+        <div class="ev-pembicara">
+          {% for pb in acara.daftar_pembicara %}
+          <div class="ev-pembicara-item">
+            <strong>{{ pb.nama }}</strong>
+            {% if pb.peran %}<span>{{ pb.peran }}</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if acara.daftar_agenda %}
+      <div class="ev-blok">
+        <h2>Susunan Acara</h2>
+        <ul class="ev-agenda">
+          {% for ag in acara.daftar_agenda %}
+          <li><strong>{{ ag.jam }}</strong><span>{{ ag.sesi }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if ulasan_acara %}
+      <div class="ev-blok">
+        <h2>Penilaian Peserta ({{ rating_info.rata }} / 5 · {{ rating_info.jumlah }} ulasan)</h2>
+        <div class="ev-pembicara">
+          {% for u in ulasan_acara %}
+          <div class="ev-pembicara-item">
+            <div class="ev-bintang" aria-label="{{ u.rating }} dari 5 bintang">
+              {% for _ in u.daftar_bintang %}<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.96a1 1 0 0 0 .95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.368 2.447a1 1 0 0 0-.364 1.118l1.287 3.96c.3.921-.755 1.688-1.54 1.118l-3.368-2.447a1 1 0 0 0-1.175 0l-3.368 2.447c-.784.57-1.838-.197-1.539-1.118l1.287-3.96a1 1 0 0 0-.364-1.118L2.063 9.387c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 0 0 .95-.69l1.286-3.96z"/></svg>{% endfor %}
+            </div>
+            {% if u.komentar %}<p>{{ u.komentar }}</p>{% endif %}
+            <strong>{{ u.nama }}</strong>
+            {% if u.instansi %}<span>{{ u.instansi }}</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="ev-kartu">
+      <div class="ev-kartu-atas">
+        <span class="ev-tag">Formulir Pendaftaran</span>
+        <span class="ev-harga">{{ acara.label_harga }}</span>
+      </div>
+      <p>
+        {% if acara.bisa_daftar %}
+          <span class="ev-kuota">Tersedia {{ acara.sisa_kuota }} dari {{ acara.kuota }} kursi.</span> E-Ticket QR langsung terbit setelah mendaftar.
+        {% else %}
+          <span class="ev-kuota habis">Pendaftaran ditutup atau kuota sudah terpenuhi.</span>
+        {% endif %}
+      </p>
+
+      {% if messages %}
+        {% for m in messages %}<div class="ev-alert sukses">{{ m }}</div>{% endfor %}
+      {% endif %}
+      {% if form.non_field_errors %}
+        <div class="ev-alert galat" role="alert">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>
+      {% endif %}
+
+      {% if acara.bisa_daftar %}
+      <form method="post" class="ev-form" novalidate>
+        {% csrf_token %}
+        <div class="ev-field">
+          <label for="{{ form.nama.id_for_label }}">{{ form.nama.label }}</label>
+          {{ form.nama }}
+          {% for e in form.nama.errors %}<span class="ev-galat">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="ev-field">
+          <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+          {{ form.email }}
+          {% for e in form.email.errors %}<span class="ev-galat">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="ev-field">
+          <label for="{{ form.whatsapp.id_for_label }}">{{ form.whatsapp.label }}</label>
+          {{ form.whatsapp }}
+          {% for e in form.whatsapp.errors %}<span class="ev-galat">{{ e }}</span>{% endfor %}
+        </div>
+        <div class="ev-field">
+          <label for="{{ form.instansi.id_for_label }}">{{ form.instansi.label }}</label>
+          {{ form.instansi }}
+        </div>
+        <div class="ev-field">
+          <label for="{{ form.jabatan.id_for_label }}">{{ form.jabatan.label }}</label>
+          {{ form.jabatan }}
+        </div>
+        <div class="jebakan" aria-hidden="true">{{ form.situs.label_tag }}{{ form.situs }}</div>
+        <button class="ev-btn penuh" type="submit">Daftar &amp; Dapatkan E-Ticket QR</button>
+      </form>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

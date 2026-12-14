@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block judul %}{{ x.nama }}{% endblock %}
+{% block isi %}
+<p class="remah"><a href="{% url 'contoh:daftar' %}">Kontak</a> › {{ x.nama }}</p>
+<div class="kepala">
+  <h1>{{ x.nama }}</h1>
+  {% if bisa_ubah %}
+  <div class="aksi">
+    <a class="btn" href="{% url 'contoh:ubah' x.pk %}">Ubah</a>
+    <form method="post" action="{% url 'contoh:hapus' x.pk %}" data-konfirmasi="Hapus kontak {{ x.nama }}? Tindakan ini tidak bisa dibatalkan.">
+      {% csrf_token %}<button class="btn bahaya">Hapus</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+<dl class="kartu rincian">
+  <dt>Perusahaan</dt><dd>{{ x.perusahaan|default:"–" }}</dd>
+  <dt>Email</dt><dd>{% if x.email %}<a href="mailto:{{ x.email }}">{{ x.email }}</a>{% else %}–{% endif %}</dd>
+  <dt>Telepon</dt><dd>{{ x.telepon|default:"–" }}</dd>
+  <dt>Catatan</dt><dd>{{ x.catatan|default:"–"|linebreaksbr }}</dd>
+  <dt>Diubah</dt><dd>{{ x.diubah|date:"d M Y H:i" }}</dd>
+</dl>
+{% endblock %}

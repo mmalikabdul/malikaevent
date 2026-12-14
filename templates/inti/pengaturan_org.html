@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block judul %}Pengaturan organisasi{% endblock %}
+{% block isi %}
+<div class="kepala"><h1>Pengaturan organisasi</h1></div>
+<form method="post" class="kartu form-sempit" novalidate>
+  {% csrf_token %}
+  {% include "_form.html" %}
+  <div class="aksi"><button class="btn utama">Simpan</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% load static %}<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}{{ NAMA_APLIKASI }}{% endblock %} · {{ NAMA_APLIKASI }}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body class="{% block kelas_body %}{% endblock %}">
+<a class="lompat" href="#isi">Lompat ke isi</a>
+{% if user.is_authenticated %}
+<div class="cms-cangkang">
+  <aside id="nav-utama" class="cms-sisi" aria-label="Menu panitia">
+    <a class="cms-merek" href="{% url 'inti:beranda' %}">
+      <span class="cms-tanda" aria-hidden="true">M</span>
+      <span>{{ NAMA_APLIKASI }}</span>
+    </a>
+    {% if daftar_org %}
+    <form method="post" action="{% url 'inti:pilih_org' %}" class="cms-org-kotak">
+      {% csrf_token %}
+      <label for="org_id">Organisasi aktif</label>
+      <select id="org_id" name="org_id" data-kirim-otomatis>
+        {% for k in daftar_org %}<option value="{{ k.organisasi_id }}"{% if org and k.organisasi_id == org.id %} selected{% endif %}>{{ k.organisasi.nama }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn kecil">Pindah</button></noscript>
+    </form>
+    {% endif %}
+
+    {% if org %}
+    <div class="cms-grup">Ringkasan</div>
+    <nav class="cms-menu">
+      <a href="{% url 'inti:beranda' %}"{% if request.resolver_match.view_name == 'inti:beranda' %} aria-current="page"{% endif %}>Dashboard CMS</a>
+    </nav>
+
+    <div class="cms-grup">Operasional Acara</div>
+    <nav class="cms-menu">
+      {% for label, nama_url, ket in MENU_MODUL %}
+      <a href="{% url nama_url %}"{% if request.resolver_match.view_name == nama_url %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+
+    {% if bisa_kelola %}
+    <div class="cms-grup">Tim &amp; Keamanan</div>
+    <nav class="cms-menu">
+      <a href="{% url 'inti:anggota' %}"{% if request.resolver_match.url_name == 'anggota' %} aria-current="page"{% endif %}>Anggota panitia</a>
+      <a href="{% url 'inti:log_audit' %}"{% if request.resolver_match.url_name == 'log_audit' %} aria-current="page"{% endif %}>Log audit</a>
+      <a href="{% url 'inti:pengaturan_org' %}"{% if request.resolver_match.url_name == 'pengaturan_org' %} aria-current="page"{% endif %}>Pengaturan</a>
+    </nav>
+    {% endif %}
+    {% endif %}
+
+    <div class="cms-sisi-bawah">
+      <a class="cms-sisi-tautan" href="{% url 'acara:beranda_publik' %}" target="_blank" rel="noopener">Lihat situs publik ↗</a>
+    </div>
+  </aside>
+
+  <div class="cms-utama">
+    <header class="cms-atas">
+      <div class="cms-atas-kiri">
+        <button class="btn-menu" type="button" aria-expanded="false" aria-controls="nav-utama" data-buka-menu>Menu</button>
+        <span class="cms-atas-judul">{% if org %}{{ org.nama }}{% else %}Panel Panitia{% endif %}</span>
+      </div>
+      <div class="cms-atas-kanan">
+        <a href="{% url 'inti:profil' %}" title="{{ user.email }}">{{ user.get_short_name }}</a>
+        <form method="post" action="{% url 'inti:keluar' %}">{% csrf_token %}<button class="tautan">Keluar</button></form>
+      </div>
+    </header>
+{% endif %}
+    <main id="isi" class="{% block kelas_main %}isi{% endblock %}">
+      {% if messages %}
+      <div class="pesan-wadah" role="status">
+        {% for m in messages %}<p class="pesan pesan-{{ m.tags }}">{{ m }}</p>{% endfor %}
+      </div>
+      {% endif %}
+      {% block isi %}{% endblock %}
+    </main>
+{% if user.is_authenticated %}
+  </div>
+</div>
+{% endif %}
+</body>
+</html>

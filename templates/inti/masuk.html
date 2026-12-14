@@ -1,0 +1,23 @@
+{% extends "inti/_kartu_akses.html" %}
+{% block judul %}Masuk{% endblock %}
+{% block isi %}
+<div class="kartu-akses">
+  <p class="merek-besar">{{ NAMA_APLIKASI }}</p>
+  <h1>Masuk Panel Panitia</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "_form.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn utama penuh">Masuk</button>
+  </form>
+  {% if MODE_DEMO %}
+  <div class="kotak-demo">
+    <strong>Akun Demo Panel Panitia</strong>
+    <p>Email: <code>admin@demo.test</code><br>Sandi: <code>DemoEvent2026!</code></p>
+    <button type="button" class="btn kecil" data-isi-demo data-email="admin@demo.test" data-sandi="DemoEvent2026!">Isi akun demo otomatis</button>
+  </div>
+  {% endif %}
+  {% if DAFTAR_TERBUKA %}<p class="catatan-bawah">Belum punya akun? <a href="{% url 'inti:daftar' %}">Daftar gratis</a></p>{% endif %}
+  <p class="catatan-bawah"><a href="{% url 'acara:beranda_publik' %}">← Kembali ke katalog acara</a></p>
+</div>
+{% endblock %}

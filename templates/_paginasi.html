@@ -1,0 +1,7 @@
+{% if halaman.paginator.num_pages > 1 %}
+<nav class="paginasi" aria-label="Halaman">
+  {% if halaman.has_previous %}<a href="?{% for k, v in request.GET.items %}{% if k != 'hal' %}{{ k|urlencode }}={{ v|urlencode }}&amp;{% endif %}{% endfor %}hal={{ halaman.previous_page_number }}">‹ Sebelumnya</a>{% endif %}
+  <span>Halaman {{ halaman.number }} dari {{ halaman.paginator.num_pages }}</span>
+  {% if halaman.has_next %}<a href="?{% for k, v in request.GET.items %}{% if k != 'hal' %}{{ k|urlencode }}={{ v|urlencode }}&amp;{% endif %}{% endfor %}hal={{ halaman.next_page_number }}">Berikutnya ›</a>{% endif %}
+</nav>
+{% endif %}
